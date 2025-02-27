@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
-import { userDataContext } from '../context/userContext'
+import { userDataContext } from '../context/UserContext'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import aiImg from "../assets/ai.gif"
@@ -127,6 +127,7 @@ useEffect(() => {
   };
 
   recognition.onend = () => {
+    console.log('Hello I am in onend');
     isRecognizingRef.current = false;
     setListening(false);
     if (isMounted && !isSpeakingRef.current) {
@@ -144,6 +145,7 @@ useEffect(() => {
   };
 
   recognition.onerror = (event) => {
+    console.log('Hello I am in onerror');
     console.warn("Recognition error:", event.error);
     isRecognizingRef.current = false;
     setListening(false);
@@ -162,14 +164,19 @@ useEffect(() => {
   };
 
   recognition.onresult = async (e) => {
+    console.log('Hello I am in onreuslt');
     const transcript = e.results[e.results.length - 1][0].transcript.trim();
+       console.log(transcript);
+       console.log(userData.assistantName);
     if (transcript.toLowerCase().includes(userData.assistantName.toLowerCase())) {
       setAiText("");
       setUserText(transcript);
       recognition.stop();
       isRecognizingRef.current = false;
       setListening(false);
+      console.log(transcript);
       const data = await getGeminiResponse(transcript);
+      // console.log("data is ",data);
       handleCommand(data);
       setAiText(data.response);
       setUserText("");
@@ -196,7 +203,7 @@ useEffect(() => {
 
 
   return (
-    <div className='w-full h-[100vh] bg-gradient-to-t from-[black] to-[#02023d] flex justify-center items-center flex-col gap-[15px]'>
+    <div className='w-full h-[100vh] bg-gradient-to-t from-[black] to-[#02023d] flex justify-center items-center flex-col gap-[15px] overflow-hidden'>
       <CgMenuRight className='lg:hidden text-white absolute top-[20px] right-[20px] w-[25px] h-[25px]' onClick={()=>setHam(true)}/>
       <div className={`absolute lg:hidden top-0 w-full h-full bg-[#00000053] backdrop-blur-lg p-[20px] flex flex-col gap-[20px] items-start ${ham?"translate-x-0":"translate-x-full"} transition-transform`}>
  <RxCross1 className=' text-white absolute top-[20px] right-[20px] w-[25px] h-[25px]' onClick={()=>setHam(false)}/>
